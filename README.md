@@ -90,3 +90,7 @@ Install Mosquitto anywhere on your network. Use `mosquitto.conf.example` as a st
 - [Eclipse Mosquitto](https://mosquitto.org/)
 - [Ollama](https://ollama.com/)
 - [Home Assistant](https://www.home-assistant.io/)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
