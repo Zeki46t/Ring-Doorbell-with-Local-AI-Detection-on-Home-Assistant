@@ -1,0 +1,7 @@
+# Add this to your Home Assistant configuration.yaml, then do a full restart.
+# Create the folder first (for example <config>/media).
+homeassistant:
+  media_dirs:
+    local: /config/media
+  allowlist_external_dirs:
+    - /config/media

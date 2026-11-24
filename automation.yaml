@@ -1,0 +1,61 @@
+alias: Check FrontDoor
+description: >-
+  On motion, saves the latest Ring snapshot, analyzes it with Ollama, and
+  notifies me. Stays quiet when nothing notable is seen.
+# Replace the entity IDs and the notify service below with your own.
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.front_door_motion
+    to: "on"
+  - trigger: state
+    entity_id: binary_sensor.front_door_ding
+    to: "on"
+conditions: []
+actions:
+  - action: button.press
+    target:
+      entity_id: button.front_door_take_snapshot
+
+  - delay:
+      seconds: 5
+
+  - action: camera.snapshot
+    target:
+      entity_id: camera.front_door_snapshot
+    data:
+      filename: /config/media/front_door.jpg
+
+  - action: ai_task.generate_data
+    data:
+      task_name: front door analysis
+      instructions: >-
+        Analyze this image and tell me what you see, specifically identifying
+        people, vehicles (type and color), or animals. Keep it to one or two
+        short sentences. If no people, vehicles, or animals are visible, reply
+        with exactly "Nothing notable."
+      entity_id: ai_task.ollama_ai_task
+      attachments:
+        - media_content_id: media-source://media_source/local/front_door.jpg
+          media_content_type: image/jpeg
+    response_variable: ai_result
+    continue_on_error: true
+
+  # Stop here if the model saw nothing. A failed AI step still falls through
+  # so you get a notification instead of silence.
+  - condition: template
+    value_template: >-
+      {{ ai_result is not defined
+         or ai_result.data is not defined
+         or 'nothing notable' not in (ai_result.data | lower) }}
+
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      title: Motion Detected at Front Door
+      message: >-
+        {{ ai_result.data if ai_result is defined and ai_result.data is defined
+        else 'Motion detected, but the image analysis failed.' }}
+      data:
+        attachment:
+          url: /media/local/front_door.jpg
+          content-type: jpeg
+mode: single

@@ -1,0 +1,7 @@
+# Secrets and runtime data
+ring-mqtt-data/
+config.json
+ring-state.json
+passwd
+secrets.yaml
+*.jpg

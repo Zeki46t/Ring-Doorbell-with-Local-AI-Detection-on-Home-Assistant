@@ -1,0 +1,14 @@
+# Minimal Mosquitto 2.x config that accepts connections from other machines.
+# With a password (recommended):
+#   mosquitto_passwd -c /etc/mosquitto/passwd YOUR_USER
+#   chown mosquitto:mosquitto /etc/mosquitto/passwd
+# The password file must exist before Mosquitto starts, or it will exit.
+listener 1883
+allow_anonymous false
+password_file /etc/mosquitto/passwd
+persistence true
+
+# Anonymous alternative (trusted home LAN only):
+# listener 1883
+# allow_anonymous true
+# persistence true
