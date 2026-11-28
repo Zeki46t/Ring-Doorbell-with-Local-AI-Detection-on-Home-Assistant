@@ -24,8 +24,11 @@ actions:
   # Wait up to 20 seconds for the snapshot timestamp to change. If it never
   # does (or the attribute does not exist on your setup), carry on anyway
   # after a short pause so the automation still runs.
+  # Both sides are forced to text because the variable above gets converted
+  # to a number by Home Assistant, which made the comparison always true.
   - wait_template: >-
-      {{ state_attr('camera.front_door_snapshot', 'timestamp') != before }}
+      {{ (state_attr('camera.front_door_snapshot', 'timestamp') | string)
+         != (before | string) }}
     timeout: "00:00:20"
     continue_on_timeout: true
 
