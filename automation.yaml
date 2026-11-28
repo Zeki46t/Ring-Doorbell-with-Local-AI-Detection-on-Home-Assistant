@@ -12,29 +12,40 @@ triggers:
     to: "on"
 conditions: []
 actions:
-  # Remember the timestamp of the snapshot currently stored, so we can tell
-  # when a genuinely new one arrives instead of guessing with a fixed delay.
+  # --- Frame 1: grab a snapshot right away ---------------------------------
   - variables:
       before: "{{ state_attr('camera.front_door_snapshot', 'timestamp') }}"
-
   - action: button.press
     target:
       entity_id: button.front_door_take_snapshot
-
-  # Wait up to 20 seconds for the snapshot timestamp to change. If it never
-  # does (or the attribute does not exist on your setup), carry on anyway
-  # after a short pause so the automation still runs.
-  # Both sides are forced to text because the variable above gets converted
-  # to a number by Home Assistant, which made the comparison always true.
+  # Both sides are compared as text because Home Assistant turns the variable
+  # above into a number.
   - wait_template: >-
       {{ (state_attr('camera.front_door_snapshot', 'timestamp') | string)
          != (before | string) }}
-    timeout: "00:00:20"
+    timeout: "00:00:10"
     continue_on_timeout: true
+  - action: camera.snapshot
+    target:
+      entity_id: camera.front_door_snapshot
+    data:
+      filename: /config/media/front_door_first.jpg
 
+  # --- Give the subject a moment to walk into view --------------------------
   - delay:
-      seconds: 1
+      seconds: 3
 
+  # --- Frame 2: grab a second snapshot, this is the one the AI reads --------
+  - variables:
+      before: "{{ state_attr('camera.front_door_snapshot', 'timestamp') }}"
+  - action: button.press
+    target:
+      entity_id: button.front_door_take_snapshot
+  - wait_template: >-
+      {{ (state_attr('camera.front_door_snapshot', 'timestamp') | string)
+         != (before | string) }}
+    timeout: "00:00:10"
+    continue_on_timeout: true
   - action: camera.snapshot
     target:
       entity_id: camera.front_door_snapshot

@@ -65,7 +65,7 @@ Install Mosquitto anywhere on your network. Use `mosquitto.conf.example` as a st
 - **Automation not firing.** If you also created a Generic Camera for the RTSP stream, turn off its "Preload camera stream" option or delete it. It can hold the stream open and interfere.
 - **Two notifications per event.** Triggers need `to: "on"`, otherwise they also fire when the sensor clears.
 - **Blank or wrong image.** Make sure the Ollama model supports images.
-- **Stale picture.** The automation presses the Take Snapshot button, then waits (up to 20 seconds) until the snapshot's `timestamp` attribute changes before saving it. Check that `camera.front_door_snapshot` has a `timestamp` attribute under Developer Tools, States. If your entity does not, the wait simply times out and the automation continues, so replace it with a fixed `delay` of 5 to 10 seconds.
+- **Stale or late picture.** Ring can serve a snapshot it already had, and motion often fires before the subject is in view. The automation takes two snapshots a few seconds apart and sends the second to the AI. The first is kept as `front_door_first.jpg` next to `front_door.jpg` in local media so you can compare them. Change the `delay` between them to taste.
 
 ## Privacy and security
 
