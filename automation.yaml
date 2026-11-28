@@ -12,12 +12,25 @@ triggers:
     to: "on"
 conditions: []
 actions:
+  # Remember the timestamp of the snapshot currently stored, so we can tell
+  # when a genuinely new one arrives instead of guessing with a fixed delay.
+  - variables:
+      before: "{{ state_attr('camera.front_door_snapshot', 'timestamp') }}"
+
   - action: button.press
     target:
       entity_id: button.front_door_take_snapshot
 
+  # Wait up to 20 seconds for the snapshot timestamp to change. If it never
+  # does (or the attribute does not exist on your setup), carry on anyway
+  # after a short pause so the automation still runs.
+  - wait_template: >-
+      {{ state_attr('camera.front_door_snapshot', 'timestamp') != before }}
+    timeout: "00:00:20"
+    continue_on_timeout: true
+
   - delay:
-      seconds: 5
+      seconds: 1
 
   - action: camera.snapshot
     target:
