@@ -1,7 +1,7 @@
 alias: Check FrontDoor
 description: >-
-  On motion, saves the latest Ring snapshot, analyzes it with Ollama, and
-  notifies me. Stays quiet when nothing notable is seen.
+  On motion, requests a Ring snapshot via ring-mqtt, analyzes it with Ollama,
+  and notifies me. Stays quiet when nothing notable is seen.
 # Replace the entity IDs and the notify service below with your own.
 triggers:
   - trigger: state
@@ -12,40 +12,20 @@ triggers:
     to: "on"
 conditions: []
 actions:
-  # --- Frame 1: grab a snapshot right away ---------------------------------
-  - variables:
-      before: "{{ state_attr('camera.front_door_snapshot', 'timestamp') }}"
+  # Ask ring-mqtt for a fresh snapshot.
   - action: button.press
     target:
       entity_id: button.front_door_take_snapshot
-  # Both sides are compared as text because Home Assistant turns the variable
-  # above into a number.
-  - wait_template: >-
-      {{ (state_attr('camera.front_door_snapshot', 'timestamp') | string)
-         != (before | string) }}
-    timeout: "00:00:10"
-    continue_on_timeout: true
-  - action: camera.snapshot
-    target:
-      entity_id: camera.front_door_snapshot
-    data:
-      filename: /config/media/front_door_first.jpg
 
-  # --- Give the subject a moment to walk into view --------------------------
+  # Give Ring a moment to deliver it. Raise this if pictures look old or
+  # empty, lower it if you want faster alerts. Waiting on the snapshot
+  # timestamp was tried and was not reliable, so a plain delay is used.
   - delay:
-      seconds: 3
+      seconds: 5
 
-  # --- Frame 2: grab a second snapshot, this is the one the AI reads --------
-  - variables:
-      before: "{{ state_attr('camera.front_door_snapshot', 'timestamp') }}"
-  - action: button.press
-    target:
-      entity_id: button.front_door_take_snapshot
-  - wait_template: >-
-      {{ (state_attr('camera.front_door_snapshot', 'timestamp') | string)
-         != (before | string) }}
-    timeout: "00:00:10"
-    continue_on_timeout: true
+  # No continue_on_error here on purpose: if the snapshot fails (for example a
+  # wrong entity ID), the run stops with a visible error in the automation
+  # Traces instead of re-analyzing an old picture and sending it as new.
   - action: camera.snapshot
     target:
       entity_id: camera.front_door_snapshot

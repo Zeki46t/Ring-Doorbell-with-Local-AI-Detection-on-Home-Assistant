@@ -65,7 +65,20 @@ Install Mosquitto anywhere on your network. Use `mosquitto.conf.example` as a st
 - **Automation not firing.** If you also created a Generic Camera for the RTSP stream, turn off its "Preload camera stream" option or delete it. It can hold the stream open and interfere.
 - **Two notifications per event.** Triggers need `to: "on"`, otherwise they also fire when the sensor clears.
 - **Blank or wrong image.** Make sure the Ollama model supports images.
-- **Stale or late picture.** Ring can serve a snapshot it already had, and motion often fires before the subject is in view. The automation takes two snapshots a few seconds apart and sends the second to the AI. The first is kept as `front_door_first.jpg` next to `front_door.jpg` in local media so you can compare them. Change the `delay` between them to taste.
+- **Stale or late picture.** The automation presses Take Snapshot and waits 5 seconds. Ring can still serve a snapshot it already had, and motion often fires before the subject is in view, so see the limitations below. Adjust the `delay` to taste.
+
+## Known limitations
+
+This setup works, but it is a workaround for not having Ring Protect, and it has real limits:
+
+- **Snapshots can be old or early.** Without a subscription Ring may hand back an image it already had, and the motion sensor often fires before a person is in frame. Expect some pictures that miss the subject.
+- **Live view was not a reliable replacement.** Waking the live stream and grabbing a frame was slow (about 10 seconds), drained the battery faster, and was unreliable in testing.
+- **Motion events can stop arriving.** Over a long stretch ring-mqtt can stop receiving events from Ring until it is restarted or updated, and snapshot requests may time out. Keeping ring-mqtt up to date and checking its logs helps.
+- **Motion Duration blocks repeat triggers.** The motion sensor stays On for the configured Motion Duration (180 s by default) and ignores new movement during that time. Lower `number.front_door_motion_duration` to catch more events, at the cost of more battery use.
+- **Waiting on the snapshot timestamp was tried and dropped.** The `timestamp` attribute only records when ring-mqtt fetched the image, so it does not prove the picture is fresh.
+- **Still cloud-dependent.** Ring's servers deliver events and snapshots. Only the AI analysis is local.
+
+For genuinely fresh images and fully local detection, a camera with native RTSP or ONVIF support paired with [Frigate](https://frigate.video/) is the cleaner route.
 
 ## Privacy and security
 
